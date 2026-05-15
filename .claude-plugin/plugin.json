@@ -1,0 +1,7 @@
+{
+  "name": "odd-pipeline",
+  "description": "Outcome-Driven Development pipeline for Claude Code — orchestrates planning, implementation with real build feedback, and review through specialized agents and skills. Language-agnostic with per-project configuration.",
+  "author": {
+    "name": "TonyWu20"
+  }
+}
