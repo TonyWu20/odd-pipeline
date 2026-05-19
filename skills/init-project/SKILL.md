@@ -66,13 +66,24 @@ Detect existing build system:
 - `Makefile` / `CMakeLists.txt` → C/C++
 - `pom.xml` / `build.gradle` → Java
 
+### Step 1.5: Resolve Agent Mapping
+
+The pipeline uses pluggable agents. Determine which agent to use for grilling:
+
+1. **Check CLI args**: If the user's invocation includes `--agent-griller=<agent-name>`, use that agent. CLI args override everything.
+2. **Check AGENT_CONFIG.md**: Read `AGENT_CONFIG.md` from the project root. If it exists, parse `**griller:** <agent-name>`. Apply if not already set by CLI args.
+3. **Apply default**: If still unset, `griller` defaults to `general-purpose`.
+4. **Build resolved mapping**: Record which agent will be used for `griller`.
+
+Throughout this skill, whenever a subagent is launched, use the resolved agent name.
+
 ### Step 2: Grill — Settle the Constitution
 
 Launch a grill-me subagent that interviews the user, one question at a time,
 with the agent providing recommended answers. The griller explores the codebase
 to ground every question in real code.
 
-> **Agent**: general-purpose (subagent, discardable context)
+> **Agent**: {griller} (subagent, discardable context)
 >
 > **Task**: Grill the user to establish the project constitution.
 >
@@ -178,6 +189,28 @@ Decisions to settle:
 - First phase: what's the most valuable thing to build first?
 - Ground truth: what fixture files exist or need to be created?
 - Review cadence: after every group? after every phase? PR-based?
+
+After these stage decisions, ask the user:
+
+> The ODD pipeline supports pluggable agents. You can override which agent
+> handles each role (executor, reviewer, architect, griller) by creating an
+> `AGENT_CONFIG.md` in the project root. This is optional — shipped defaults
+> work fine for most projects. Would you like me to generate one now, or skip?
+
+If the user agrees, write `AGENT_CONFIG.md` to the project root with the four
+roles mapped to shipped defaults:
+
+```markdown
+# Agent Configuration
+
+**executor:** odd-pipeline:implementation-executor
+**reviewer:** odd-pipeline:strict-code-reviewer
+**architect:** odd-pipeline:software-architect
+**griller:** general-purpose
+```
+
+If the user declines, mention they can create it later using the format
+documented in the ODD pipeline README.
 
 **Terminology validation** — challenge against the glossary:
 - If the user uses a term that conflicts with a settled definition, call it out

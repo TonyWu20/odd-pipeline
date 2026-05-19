@@ -19,6 +19,19 @@ Where `<tasks-path>` is the path to `TASKS.md` (e.g., `notes/plans/<plan-slug>/T
 
 Read CONTEXT.md Tooling section and extract `{test_command}` for runtime verification below.
 
+### Step 0: Resolve Agent Mapping
+
+The pipeline uses pluggable agents. Determine which agent to use for each role:
+
+1. **Check CLI args**: If the user's invocation includes `--agent-reviewer=<name>` or `--agent-architect=<name>`, use those agents. CLI args override everything.
+2. **Check AGENT_CONFIG.md**: Read `AGENT_CONFIG.md` from the project root. If it exists, parse `**{role}:** <agent-name>` lines. Apply for any role not already set by CLI args.
+3. **Apply defaults**: For any role still unset:
+   - `reviewer` defaults to `odd-pipeline:strict-code-reviewer`
+   - `architect` defaults to `odd-pipeline:software-architect`
+4. **Build resolved mapping**: Record which agent will be used for each role.
+
+Throughout this skill, whenever a subagent is launched for a role, use the resolved agent name.
+
 ## Output
 
 - `notes/pr-reviews/<plan-slug>/review.md` — narrative review
@@ -79,9 +92,9 @@ For each task group with `lib-tdd` tasks and success criteria:
 
 Extract group sections from TASKS.md by finding `## Task Group:` headers. For each group, extract the section boundary (from its header to the next `## Task Group:` or end of file).
 
-For each group section, launch a **strict-code-reviewer subagent**:
+For each group section, launch the **reviewer subagent** (resolved in Step 0):
 
-> **Agent**: odd-pipeline:strict-code-reviewer (subagent, discardable context)
+> **Agent**: {reviewer} (subagent, discardable context)
 >
 > **Task**: Validate the implementation diff against one group's tasks.
 >
@@ -105,9 +118,9 @@ After each group's subagent completes, append findings to the review draft.
 
 ### Step 6: Strategic Review
 
-Launch a **software-architect subagent** for strategic review:
+Launch the **architect subagent** (resolved in Step 0) for strategic review:
 
-> **Agent**: odd-pipeline:software-architect (subagent, discardable context)
+> **Agent**: {architect} (subagent, discardable context)
 >
 > **Task**: Strategic review of the implementation.
 >

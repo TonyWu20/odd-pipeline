@@ -78,11 +78,24 @@ Automatically collect background before engaging the user:
 
    Determine which structure applies (single context, multi-context, or neither). Read existing ADRs. These feed into the subagent prompt in Step 2.
 
+### Step 1.5: Resolve Agent Mapping
+
+The pipeline uses pluggable agents. Determine which agent to use for each role:
+
+1. **Check CLI args**: If the user's invocation includes `--agent-griller=<name>` or `--agent-architect=<name>`, use those agents. CLI args override everything.
+2. **Check AGENT_CONFIG.md**: Read `AGENT_CONFIG.md` from the project root. If it exists, parse `**{role}:** <agent-name>` lines. Apply for any role not already set by CLI args.
+3. **Apply defaults**: For any role still unset:
+   - `griller` defaults to `general-purpose`
+   - `architect` defaults to `odd-pipeline:software-architect`
+4. **Build resolved mapping**: Record which agent will be used for each role.
+
+Throughout this skill, whenever a subagent is launched for a role, use the resolved agent name.
+
 ### Step 2: Grill Goals with First-Principle Thinking
 
 Before accepting any goals, question the foundations of what's being proposed. Invoke a grill-me + first-principle subagent:
 
-> **Agent**: general-purpose (subagent, discardable context)
+> **Agent**: {griller} (subagent, discardable context)
 >
 > **Task**: Question the next phase goals using first-principle thinking and grill-me interviewing.
 >
@@ -180,7 +193,7 @@ Discuss the proposed goals with the user. Typical questions to work through:
 - What are the hard constraints (API stability, performance, deadline)?
 - What should explicitly be **out of scope** for this phase?
 
-Use the `odd-pipeline:software-architect` agent for follow-up analysis as needed (e.g., if the user wants to explore a specific design direction).
+Use the `{architect}` agent for follow-up analysis as needed (e.g., if the user wants to explore a specific design direction).
 
 There is no fixed number of rounds — continue until the user is satisfied with the scope.
 

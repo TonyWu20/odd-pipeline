@@ -33,6 +33,17 @@ Read the Tooling section from CONTEXT.md and extract:
 
 These will be referenced throughout Session B below.
 
+### Step 0: Resolve Agent Mapping
+
+The pipeline uses pluggable agents. Determine which agent to use for the executor role:
+
+1. **Check CLI args**: If the user's invocation includes `--agent-executor=<agent-name>`, use that agent. CLI args override everything.
+2. **Check AGENT_CONFIG.md**: Read `AGENT_CONFIG.md` from the project root. If it exists, parse `**executor:** <agent-name>`. Apply if not already set by CLI args.
+3. **Apply default**: If still unset, `executor` defaults to `odd-pipeline:implementation-executor`.
+4. **Build resolved mapping**: Record which agent will be used for `executor`.
+
+Throughout this skill, whenever a subagent is launched for the executor role, use the resolved agent name.
+
 ## Output
 
 - `notes/plans/<phase-slug>/DECISIONS.md` — design decisions from the grill
@@ -174,7 +185,7 @@ git branch --list "impl/<phase-slug>/*"
 
 Implement each task sequentially, dispatching on `kind`:
 
-**`kind: lib-tdd`**: Launch `odd-pipeline:implementation-executor` with `workflow: 'odd'`:
+**`kind: lib-tdd`**: Launch the `{executor}` agent with `workflow: 'odd'`:
 - Read success criteria and test code from TASKS.md
 - Follow ODD cycle (criteria → explore → implement → refactor → verify)
 - Tests MUST use declared fixture files and assert against concrete values

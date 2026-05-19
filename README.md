@@ -138,6 +138,64 @@ change the Tooling section:
 Downstream skills (`/drive-outcomes`, `/make-judgement`, `/debug-outcomes`)
 read CONTEXT.md and dispatch on these configured commands.
 
+## Agent Configuration
+
+The pipeline supports pluggable agents for each role in the ODD cycle.
+This lets you swap in domain-specific agents while keeping the pipeline
+skeleton unchanged.
+
+### Canonical Roles
+
+| Role | Default agent | Used by |
+|------|---------------|---------|
+| `executor` | `odd-pipeline:implementation-executor` | `/drive-outcomes` (task implementation) |
+| `reviewer` | `odd-pipeline:strict-code-reviewer` | `/make-judgement` (per-group diff validation) |
+| `architect` | `odd-pipeline:software-architect` | `/make-judgement`, `/define-outcomes` (strategic review) |
+| `griller` | `general-purpose` | `/init-project`, `/define-outcomes`, `/file-issue` (interviewing) |
+
+### Project-Level Config: AGENT_CONFIG.md
+
+Create `AGENT_CONFIG.md` in the project root to override agents for all
+pipeline invocations in that project:
+
+```markdown
+# Agent Configuration
+
+**executor:** odd-pipeline:implementation-executor
+**reviewer:** odd-pipeline:strict-code-reviewer
+**architect:** odd-pipeline:software-architect
+**griller:** general-purpose
+```
+
+This file is optional — when absent, the shipped defaults are used.
+
+### Per-Invocation Overrides
+
+Pass `--agent-{role}=<agent-name>` flags to individual skill invocations.
+CLI overrides take priority over `AGENT_CONFIG.md` and defaults:
+
+```
+/odd-pipeline:drive-outcomes plan.md --agent-executor=my-org:py-executor
+/odd-pipeline:make-judgement tasks.md --agent-reviewer=my-org:reviewer
+/odd-pipeline:define-outcomes --agent-griller=my-org:interviewer
+```
+
+### Resolution Order
+
+```
+CLI args (--agent-{role}=<name>) > AGENT_CONFIG.md > shipped defaults
+```
+
+### Creating Custom Agents
+
+Agents are markdown files in the `agents/` directory with frontmatter
+(name, description, model). Create a new `.md` file following the format
+of the existing agents, then reference it by its namespaced name
+(e.g., `my-org:my-executor`) in `AGENT_CONFIG.md` or via CLI flags.
+
+The `/init-project` skill offers to generate `AGENT_CONFIG.md` during
+Stage 0 project setup if you want to configure custom agents upfront.
+
 ## Quick Start
 
 ```bash

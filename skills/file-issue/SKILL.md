@@ -13,13 +13,24 @@ Gathers context from the current project and session to file a structured issue 
 
 No arguments. The skill prompts the user for issue details interactively.
 
+### Step 0: Resolve Agent Mapping
+
+The pipeline uses pluggable agents. Determine which agent to use for context gathering:
+
+1. **Check CLI args**: If the user's invocation includes `--agent-griller=<agent-name>`, use that agent. CLI args override everything.
+2. **Check AGENT_CONFIG.md**: Read `AGENT_CONFIG.md` from the project root. If it exists, parse `**griller:** <agent-name>`. Apply if not already set by CLI args.
+3. **Apply default**: If still unset, `griller` defaults to `general-purpose`.
+4. **Build resolved mapping**: Record which agent will be used for `griller`.
+
+Throughout this skill, whenever a subagent is launched, use the resolved agent name.
+
 ## Process
 
 ### Step 1: Gather Context (Subagent)
 
-Launch a **general-purpose subagent** to collect relevant context:
+Launch the **griller subagent** (resolved in Step 0) to collect relevant context:
 
-> **Agent**: general-purpose (subagent, discardable context)
+> **Agent**: {griller} (subagent, discardable context)
 >
 > **Task**: Gather context for a pipeline issue report.
 >
